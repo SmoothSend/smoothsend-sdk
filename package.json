@@ -75,10 +75,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/smoothsend-sdk.git"
+    "url": "git+https://github.com/SmoothSend/smoothsend-sdk.git"
   },
   "bugs": {
-    "url": "https://github.com/smoothsend-sdk/issues"
+    "url": "https://github.com/SmoothSend/smoothsend-sdk/issues"
   },
   "homepage": "https://smoothsend.xyz",
   "peerDependencies": {
