@@ -241,7 +241,7 @@ export class SmoothSendSession {
    *
    * @example
    * await session.submit('0xgame::player::move', ['north'])
-   * await session.submit('0x1::coin::transfer', [recipientAddr, 1000000n])
+   * await session.submit('0x1::aptos_account::transfer', [recipientAddr, 1000000n])
    */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async submit(

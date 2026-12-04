@@ -19,7 +19,7 @@
  * // No other changes needed.
  *
  * const { signAndSubmitTransaction } = useSmoothSend(submitter);
- * await signAndSubmitTransaction({ data: { function: '0x1::coin::transfer', functionArguments: [to, amount] } });
+ * await signAndSubmitTransaction({ data: { function: '0x1::aptos_account::transfer', functionArguments: [to, amount] } });
  * ```
  */
 

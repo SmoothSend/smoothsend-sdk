@@ -58,9 +58,9 @@ export interface UseSmoothSendAptosPrivyWriteResult {
  * Aptos transaction input — mirrors the `data` field from `aptos.transaction.build.simple`.
  */
 export interface AptosTransactionInput {
-  /** Fully qualified Move function, e.g. `0x1::coin::transfer` */
+  /** Fully qualified Move function, e.g. `0x1::aptos_account::transfer` (APT) or `0x1::primary_fungible_store::transfer` (FA tokens) */
   function: `${string}::${string}::${string}`;
-  /** Type arguments, e.g. `['0x1::aptos_coin::AptosCoin']` */
+  /** Type arguments, e.g. `['0x1::fungible_asset::Metadata']` for a Fungible Asset transfer (not needed for aptos_account::transfer) */
   typeArguments?: string[];
   /** Function arguments, e.g. `['0xrecipient', 100]` */
   functionArguments?: any[];

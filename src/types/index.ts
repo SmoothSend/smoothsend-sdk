@@ -188,7 +188,7 @@ export interface FeeEstimate {
   relayerFee: string;
   /** Fee in USD for reference */
   feeInUSD: string;
-  /** Full coin type identifier (e.g., '0x1::aptos_coin::AptosCoin') */
+  /** Fungible Asset metadata address of the token being transferred (e.g., USDC's FA object address) */
   coinType: string;
   /** Estimated gas units */
   estimatedGas: string;
