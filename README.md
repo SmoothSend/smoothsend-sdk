@@ -1,18 +1,18 @@
 # SmoothSend SDK
 
-Multi-chain gasless transaction SDK. Enable gas-free transactions with just 3 lines of code. Supports **Aptos** and **Stellar**.
+Multi-chain gasless transaction SDK. Enable gas-free transactions with just 3 lines of code. Supports **Aptos**, **Avalanche** (C-Chain mainnet + Fuji testnet, ERC-4337), and **Stellar** (testnet only, beta).
 
-[![npm version](https://badge.fury.io/js/@smoothsend/sdk.svg)](https://www.npmjs.com/package/@smoothsend/sdk)
+[![npm version](https://img.shields.io/npm/v/@smoothsend/sdk.svg)](https://www.npmjs.com/package/@smoothsend/sdk)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ## Features
 
-- **Gasless Transactions**: Users don't need APT or XLM for gas fees
-- **Multi-Chain**: Aptos + Stellar (same 3-line API)
-- **3-Line Integration**: Works with Aptos Wallet Adapter and Stellar wallets (Freighter, etc.)
+- **Gasless Transactions**: Users don't need APT, AVAX, or XLM for gas fees
+- **Multi-Chain**: Aptos + Avalanche (ERC-4337) + Stellar (same 3-line API)
+- **3-Line Integration**: Works with Aptos Wallet Adapter, wagmi/Privy (Avalanche), and Stellar wallets (Freighter, etc.)
 - **Type-Safe**: Full TypeScript support with comprehensive type definitions
-- **Testnet & Mainnet**: Supports both networks on each chain
+- **Testnet & Mainnet**: Aptos and Avalanche support both networks; Stellar is testnet only for now
 - **Fee-in-Token**: On Aptos mainnet, tiny fee deducted from token (not APT)
 
 ## Installation
@@ -219,9 +219,51 @@ const result = await client.transfer(transferParams, wallet);
 
 ---
 
-## Stellar — Gasless XLM & USDC
+## Avalanche — Gasless ERC-4337 Transactions
+
+**Scope: Avalanche C-Chain mainnet and Fuji testnet only (ERC-4337, EntryPoint v0.7). No Avalanche L1 (subnet) support yet.** This integration is in beta.
+
+Use a separate entry point (`@smoothsend/sdk/avax`) for a smaller bundle — only AVAX + viem dependencies are included.
+
+```typescript
+import { SmoothSendAvaxProvider, useSmoothSendWrite } from '@smoothsend/sdk/avax';
+
+// 1. Wrap your app root (works alongside your existing wagmi config)
+function App() {
+  return (
+    <SmoothSendAvaxProvider apiKey="pk_nogas_your_api_key" network="testnet">
+      <YourApp />
+    </SmoothSendAvaxProvider>
+  );
+}
+
+// 2. Drop-in replacement for wagmi's useWriteContract
+function SendButton() {
+  const { writeContract } = useSmoothSendWrite();
+
+  const handleSend = () => {
+    writeContract({
+      address: tokenAddress,
+      abi: erc20Abi,
+      functionName: 'transfer',
+      args: [recipient, amount],
+      // mode: 'developer-sponsored' (default, user pays $0 gas) or 'user-pays-erc20'
+    });
+  };
+
+  return <button onClick={handleSend}>Send (Gasless!)</button>;
+}
+```
+
+Using Privy embedded wallets instead of wagmi? Use `useSmoothSendPrivyWrite` with the same call shape.
+
+---
+
+## Stellar — Gasless XLM & USDC (testnet only, beta)
 
 Same 3-line API for Stellar. Works with Freighter, Stellar Wallets Kit, or any Stellar-compatible wallet.
+
+**Stellar testnet is live. Stellar mainnet is not supported yet** — the gateway rejects mainnet Stellar requests today.
 
 ```typescript
 import { SmoothSendSDK } from '@smoothsend/sdk';
@@ -256,8 +298,11 @@ const stellarWallet = {
 |---|---|---|
 | Aptos Testnet | ✅ Active | Gasless transactions, Ed25519 signatures |
 | Aptos Mainnet | ✅ Active | Gasless transactions, fee-in-token option |
-| Stellar Testnet | ✅ Active | Gasless XLM, USDC, EURC via Fee Bump |
-| Stellar Mainnet | ✅ Active | Gasless XLM, USDC, EURC via Fee Bump |
+| Avalanche Fuji (testnet) | ✅ Active (beta) | ERC-4337 account abstraction, wagmi/Privy hooks |
+| Avalanche C-Chain (mainnet) | ✅ Active (beta) | ERC-4337 account abstraction, wagmi/Privy hooks |
+| Avalanche L1 (subnets) | 🚧 Not yet supported | — |
+| Stellar Testnet | ✅ Active (beta) | Gasless XLM, USDC, EURC via Fee Bump |
+| Stellar Mainnet | 🚧 Not yet supported | — |
 
 ---
 
