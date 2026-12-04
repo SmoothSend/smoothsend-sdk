@@ -60,10 +60,10 @@ function TransferButton() {
 
   const handleTransfer = async () => {
     // This is now gasless! No code changes needed!
+    // Native APT uses aptos_account::transfer (no type argument needed):
     const result = await signAndSubmitTransaction({
       data: {
-        function: "0x1::coin::transfer",
-        typeArguments: ["0x1::aptos_coin::AptosCoin"],
+        function: "0x1::aptos_account::transfer",
         functionArguments: [recipientAddress, amount],
       }
     });
@@ -73,6 +73,20 @@ function TransferButton() {
   return <button onClick={handleTransfer}>Send (Gasless!)</button>;
 }
 ```
+
+> **Note:** Aptos has moved to the **Fungible Asset (FA) standard**. The legacy `0x1::coin::transfer<CoinType>` entry function is deprecated for anything other than native APT — don't use it for new integrations. For a Fungible Asset token (USDC, USDT, or any custom FA), call `0x1::primary_fungible_store::transfer` instead:
+>
+> ```typescript
+> await signAndSubmitTransaction({
+>   data: {
+>     function: '0x1::primary_fungible_store::transfer',
+>     typeArguments: ['0x1::fungible_asset::Metadata'],
+>     functionArguments: [assetMetadataAddress, recipientAddress, amount],
+>   }
+> });
+> ```
+>
+> Works exactly the same way through SmoothSend — gasless sponsorship is chain/standard-agnostic, it just routes whatever entry function you call. This is also how SmoothSend's own demo app ([`chains/aptos/smoothsend-demo`](https://github.com/SmoothSend/smoothsendapifrontend)) builds every transfer.
 
 ---
 
@@ -163,7 +177,7 @@ const { transactionBytes, fee, totalAmount } = await client.buildTransfer({
   sender: wallet.address,
   recipient: '0x123...',
   amount: '1000000',     // 1 USDC
-  assetType: '0xf22bede...::usdc::USDC',
+  assetType: '0xbae207659db88bea0cbead6da0ed00aac12edcdda169e591cd41c94180b46f3b', // USDC Fungible Asset metadata address (mainnet)
   decimals: 6,
   symbol: 'USDC'
 });
